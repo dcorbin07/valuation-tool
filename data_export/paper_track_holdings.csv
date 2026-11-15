@@ -1,5 +1,5 @@
 ticker,weight,entry_date,entry_price,bench_entry_price,shares,order_id,note
-ACGL,0.02023,2026-08-11,98.26,770.56,,,quote-marked
+ACGL,0.01224,2026-11-10,109.14,749.92,,,quote-marked
 AEG,0.01211,2026-10-12,8.3,778.1,,,quote-marked
 AKZOY,0.0057,2026-10-13,21.92,778.01,,,quote-marked
 ALL,0.01913,2026-08-11,262.23,770.56,,,quote-marked
@@ -48,6 +48,7 @@ L,0.01143,2026-10-07,105.67,777.22,,,quote-marked
 LFUS,0.0137,2026-10-06,454.28,779.09,,,quote-marked
 LITE,0.01734,2026-09-10,935.7,757.83,,,quote-marked
 LNG,0.01258,2026-10-13,286.92,778.01,,,quote-marked
+LTM,0.01261,2026-11-09,50.58,752.69,,,quote-marked
 MDGL,0.01899,2026-10-02,499.71,763.99,,,quote-marked
 MFC,0.01444,2026-10-06,42.93,779.09,,,quote-marked
 MGA,0.01288,2026-10-06,65.66,779.09,,,quote-marked
@@ -82,7 +83,6 @@ TOL,0.01108,2026-08-12,148.53,772.49,,,quote-marked
 TWST,0.01047,2026-10-06,166.97,779.09,,,quote-marked
 UHS,0.01588,2026-10-02,175.07,763.99,,,quote-marked
 UMC,0.00783,2026-08-12,19.31,772.49,,,quote-marked
-VIAV,0.01263,2026-10-06,48.14,779.09,,,quote-marked
 VLO,0.01158,2026-10-09,433.75,778.57,,,quote-marked
 VOD,0.00321,2026-10-08,16.48,773.93,,,quote-marked
 VTRS,0.01022,2026-10-27,18.72,769.66,,,quote-marked
