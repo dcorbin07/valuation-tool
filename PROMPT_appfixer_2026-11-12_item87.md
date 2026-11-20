@@ -40,6 +40,21 @@ it.
 - `rebalance_build_2026-10-22.py` is in the repo by accident. Say whether removing it needs
   anything beyond deleting the file.
 
+## 6. Added 2026-11-18: two more failures and a pricing gap since this prompt was written
+
+- `Auto scans` run `43725933781` (Sunday 2026-11-15): `themes (1)` failed at "Crawl shard 1"
+  after **33 minutes**. Shards 0 and 2 succeeded, so `themes-assemble` was skipped. That makes
+  three Sundays running (11-01, 11-08, 11-15) with no newly assembled theme cache. This is a
+  different shape from 11-08 (a slow failure in one shard, not the Form 4 step), so find both
+  causes. State how many days of the 120-day limit are left.
+- `Auto scans` run `43992930269` (2026-11-17 01:06Z, Monday evening ET): `intraday` failed at
+  "Scan intraday signals and push the feed" in 2 seconds, the same shape as 11-12. Handle it
+  under section 2.
+- The bound track's `n_priced` reads **80 from 2026-11-09** against the 81-name book (it read 81
+  from 10-23 to 11-06). Name the unpriced holding and say why: ticker change, merger, delisting,
+  or a price-source gap. Say whether the track's arithmetic treats it correctly. Do not edit any
+  recorded row.
+
 ## Done
 
 On origin/main, with a plain-words summary for Don, one line per item. No key printed, no live
