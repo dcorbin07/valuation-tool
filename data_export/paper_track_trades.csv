@@ -47,7 +47,7 @@ alert_id,ticker,occ_symbol,opt_right,strike,expiry,contracts,state,alert_ts,entr
 46,CRM,,call,,,1,skipped,2026-10-15 17:50,,,,,,,
 47,LLY,,call,,,1,skipped,2026-10-15 17:50,,,,,,,
 48,ABBV,,call,,,1,skipped,2026-10-15 17:50,,,,,,,
-49,ABBV,ABBV261218C00300000,call,300.0,2026-12-18,1,rejected,2026-10-16 17:34,2026-10-16T23:02:30,,,,,,
+49,ABBV,ABBV261218C00300000,call,300.0,2026-12-18,1,rejected,2026-10-16 17:34,2026-10-16T23:02:30,,,,,-0.2608695652,-210.0
 50,CI,,call,,,1,skipped,2026-10-16 20:07,,,,,,,
 51,AAPL,AAPL261218C00360000,call,360.0,2026-12-18,1,closed,2026-10-16 21:28,2026-10-19T14:01:45.212Z,7.5,2026-11-05T01:05:15,5.55,stop,-0.7207100592,-609.0
 52,EMR,,call,,,1,skipped,2026-10-21 18:10,,,,,,,
@@ -60,3 +60,5 @@ alert_id,ticker,occ_symbol,opt_right,strike,expiry,contracts,state,alert_ts,entr
 59,ADP,,call,,,1,skipped,2026-11-04 22:56,,,,,,,
 60,PG,,call,,,1,skipped,2026-11-05 22:56,,,,,,,
 61,PGR,,call,,,1,skipped,2026-11-05 22:56,,,,,,,
+62,MDLZ,,call,,,1,skipped,2026-11-17 21:58,,,,,,,
+63,MDLZ,,call,,,1,skipped,2026-11-18 00:00,,,,,,,

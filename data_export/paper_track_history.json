@@ -1084,25 +1084,60 @@
         "n_priced": 80.0,
         "spy_pct": 1.9622,
         "valquo_pct": -1.9643
+      },
+      {
+        "date": "2026-11-16",
+        "excess_pp": -4.1324,
+        "n_priced": 80.0,
+        "spy_pct": 0.0131,
+        "valquo_pct": -4.1192
+      },
+      {
+        "date": "2026-11-17",
+        "excess_pp": -4.0837,
+        "n_priced": 80.0,
+        "spy_pct": -1.0019,
+        "valquo_pct": -5.0856
+      },
+      {
+        "date": "2026-11-18",
+        "excess_pp": -4.1452,
+        "n_priced": 79.0,
+        "spy_pct": -1.3047,
+        "valquo_pct": -5.4499
+      },
+      {
+        "date": "2026-11-19",
+        "excess_pp": -4.7308,
+        "n_priced": 80.0,
+        "spy_pct": -3.2416,
+        "valquo_pct": -7.9724
+      },
+      {
+        "date": "2026-11-20",
+        "excess_pp": -4.1738,
+        "n_priced": 79.0,
+        "spy_pct": -6.7639,
+        "valquo_pct": -10.9376
       }
     ],
     "sources": {
       "committed_backup": 0,
       "ingested_store": 0,
-      "tracker_files": 57
+      "tracker_files": 62
     }
   },
   "counts": {
-    "bound_index_days": 57,
-    "index_days": 72,
-    "index_holdings": 95,
+    "bound_index_days": 62,
+    "index_days": 77,
+    "index_holdings": 94,
     "ingested_index_days": 0,
-    "option_alerts": 61,
-    "option_alerts_closed": 36,
-    "paper_orders": 61,
+    "option_alerts": 63,
+    "option_alerts_closed": 37,
+    "paper_orders": 63,
     "paper_orders_closed": 17
   },
-  "generated_at": "2026-11-15T13:53:54",
+  "generated_at": "2026-11-22T14:30:50",
   "index_holdings": [
     {
       "bench_entry_price": 749.92,
@@ -1145,16 +1180,6 @@
       "weight": 0.01913
     },
     {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 53.39,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "AMKR",
-      "weight": 0.01436
-    },
-    {
       "bench_entry_price": 772.49,
       "entry_date": "2026-08-12",
       "entry_price": 39.97,
@@ -1175,6 +1200,16 @@
       "weight": 0.0106
     },
     {
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 43.75,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "ARNNY",
+      "weight": 0.01238
+    },
+    {
       "bench_entry_price": 773.38,
       "entry_date": "2026-09-22",
       "entry_price": 221.83,
@@ -1183,6 +1218,16 @@
       "shares": null,
       "ticker": "ARW",
       "weight": 0.01733
+    },
+    {
+      "bench_entry_price": 732.44,
+      "entry_date": "2026-11-17",
+      "entry_price": 52.39,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "ARXS",
+      "weight": 0.01126
     },
     {
       "bench_entry_price": 770.56,
@@ -1203,16 +1248,6 @@
       "shares": null,
       "ticker": "ASX",
       "weight": 0.01529
-    },
-    {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 194.69,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "ATI",
-      "weight": 0.00848
     },
     {
       "bench_entry_price": 773.93,
@@ -1425,14 +1460,14 @@
       "weight": 0.01416
     },
     {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 141.3,
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 21.86,
       "note": "quote-marked",
       "order_id": null,
       "shares": null,
-      "ticker": "FORM",
-      "weight": 0.00638
+      "ticker": "FMS",
+      "weight": 0.01242
     },
     {
       "bench_entry_price": 779.09,
@@ -1453,16 +1488,6 @@
       "shares": null,
       "ticker": "FTI",
       "weight": 0.00749
-    },
-    {
-      "bench_entry_price": 778.1,
-      "entry_date": "2026-10-12",
-      "entry_price": 5.14,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "GGB",
-      "weight": 0.01152
     },
     {
       "bench_entry_price": 772.49,
@@ -1515,16 +1540,6 @@
       "weight": 0.01555
     },
     {
-      "bench_entry_price": 735.29,
-      "entry_date": "2026-11-06",
-      "entry_price": 158.45,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "IESC",
-      "weight": 0.01062
-    },
-    {
       "bench_entry_price": 770.56,
       "entry_date": "2026-08-11",
       "entry_price": 121.07,
@@ -1565,16 +1580,6 @@
       "weight": 0.01143
     },
     {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 454.28,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "LFUS",
-      "weight": 0.0137
-    },
-    {
       "bench_entry_price": 757.83,
       "entry_date": "2026-09-10",
       "entry_price": 935.7,
@@ -1583,6 +1588,16 @@
       "shares": null,
       "ticker": "LITE",
       "weight": 0.01734
+    },
+    {
+      "bench_entry_price": 732.44,
+      "entry_date": "2026-11-17",
+      "entry_price": 36.16,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "LKNCY",
+      "weight": 0.01074
     },
     {
       "bench_entry_price": 778.01,
@@ -1603,16 +1618,6 @@
       "shares": null,
       "ticker": "LTM",
       "weight": 0.01261
-    },
-    {
-      "bench_entry_price": 763.99,
-      "entry_date": "2026-10-02",
-      "entry_price": 499.71,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "MDGL",
-      "weight": 0.01899
     },
     {
       "bench_entry_price": 779.09,
@@ -1745,6 +1750,16 @@
       "weight": 0.02053
     },
     {
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 17.09,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "PNDRY",
+      "weight": 0.01649
+    },
+    {
       "bench_entry_price": 779.09,
       "entry_date": "2026-10-06",
       "entry_price": 22.35,
@@ -1815,6 +1830,16 @@
       "weight": 0.01958
     },
     {
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 31.98,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "SIRI",
+      "weight": 0.01235
+    },
+    {
       "bench_entry_price": 769.6,
       "entry_date": "2026-10-14",
       "entry_price": 33.89,
@@ -1823,16 +1848,6 @@
       "shares": null,
       "ticker": "SKM",
       "weight": 0.01535
-    },
-    {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 58.72,
-      "note": "quote-marked",
-      "order_id": null,
-      "shares": null,
-      "ticker": "STM",
-      "weight": 0.01589
     },
     {
       "bench_entry_price": 770.56,
@@ -1915,14 +1930,14 @@
       "weight": 0.01108
     },
     {
-      "bench_entry_price": 779.09,
-      "entry_date": "2026-10-06",
-      "entry_price": 166.97,
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 105.21,
       "note": "quote-marked",
       "order_id": null,
       "shares": null,
-      "ticker": "TWST",
-      "weight": 0.01047
+      "ticker": "TTC",
+      "weight": 0.01292
     },
     {
       "bench_entry_price": 763.99,
@@ -1935,14 +1950,14 @@
       "weight": 0.01588
     },
     {
-      "bench_entry_price": 772.49,
-      "entry_date": "2026-08-12",
-      "entry_price": 19.31,
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 58.3,
       "note": "quote-marked",
       "order_id": null,
       "shares": null,
-      "ticker": "UMC",
-      "weight": 0.00783
+      "ticker": "VIRT",
+      "weight": 0.01165
     },
     {
       "bench_entry_price": 778.57,
@@ -2033,6 +2048,16 @@
       "shares": null,
       "ticker": "WSE",
       "weight": 0.01145
+    },
+    {
+      "bench_entry_price": 739.95,
+      "entry_date": "2026-11-16",
+      "entry_price": 99.88,
+      "note": "quote-marked",
+      "order_id": null,
+      "shares": null,
+      "ticker": "WTKWY",
+      "weight": 0.01252
     },
     {
       "bench_entry_price": 773.93,
@@ -2775,6 +2800,56 @@
       "index_ret": -0.0128754438,
       "n_positions": 95,
       "n_priced": 94
+    },
+    {
+      "active_ret": 0.0257113261,
+      "as_of": "2026-11-16",
+      "bench_ret": -0.0380678825,
+      "detail": "{\"weight_priced\": 1.3182, \"n_holdings\": 95, \"bench\": \"SPY\", \"data_caveat\": \"Tradier sandbox quotes are delayed ~15 minutes, so paper fills and marks are approximate - close to, but not, what a live account would have received.\", \"scope\": \"open holdings only; closed stints in index_summary.realized\"}",
+      "inception": "2026-08-03",
+      "index_ret": -0.0123565564,
+      "n_positions": 95,
+      "n_priced": 94
+    },
+    {
+      "active_ret": 0.0265718071,
+      "as_of": "2026-11-17",
+      "bench_ret": -0.046935081,
+      "detail": "{\"weight_priced\": 1.3239, \"n_holdings\": 95, \"bench\": \"SPY\", \"data_caveat\": \"Tradier sandbox quotes are delayed ~15 minutes, so paper fills and marks are approximate - close to, but not, what a live account would have received.\", \"scope\": \"open holdings only; closed stints in index_summary.realized\"}",
+      "inception": "2026-08-03",
+      "index_ret": -0.0203632739,
+      "n_positions": 95,
+      "n_priced": 94
+    },
+    {
+      "active_ret": 0.0194891884,
+      "as_of": "2026-11-18",
+      "bench_ret": -0.0498498118,
+      "detail": "{\"weight_priced\": 1.3239, \"n_holdings\": 95, \"bench\": \"SPY\", \"data_caveat\": \"Tradier sandbox quotes are delayed ~15 minutes, so paper fills and marks are approximate - close to, but not, what a live account would have received.\", \"scope\": \"open holdings only; closed stints in index_summary.realized\"}",
+      "inception": "2026-08-03",
+      "index_ret": -0.0303606233,
+      "n_positions": 95,
+      "n_priced": 94
+    },
+    {
+      "active_ret": 0.020983307,
+      "as_of": "2026-11-19",
+      "bench_ret": -0.0684962815,
+      "detail": "{\"weight_priced\": 1.3239, \"n_holdings\": 95, \"bench\": \"SPY\", \"data_caveat\": \"Tradier sandbox quotes are delayed ~15 minutes, so paper fills and marks are approximate - close to, but not, what a live account would have received.\", \"scope\": \"open holdings only; closed stints in index_summary.realized\"}",
+      "inception": "2026-08-03",
+      "index_ret": -0.0475129745,
+      "n_positions": 95,
+      "n_priced": 94
+    },
+    {
+      "active_ret": 0.0402842686,
+      "as_of": "2026-11-20",
+      "bench_ret": -0.1022579687,
+      "detail": "{\"weight_priced\": 1.308, \"n_holdings\": 94, \"bench\": \"SPY\", \"data_caveat\": \"Tradier sandbox quotes are delayed ~15 minutes, so paper fills and marks are approximate - close to, but not, what a live account would have received.\", \"scope\": \"open holdings only; closed stints in index_summary.realized\"}",
+      "inception": "2026-08-03",
+      "index_ret": -0.0619737001,
+      "n_positions": 94,
+      "n_priced": 93
     }
   ],
   "ingested_index_track": null,
@@ -4269,12 +4344,12 @@
     },
     {
       "alert_ts": "2026-10-16 17:34",
-      "commission": null,
+      "commission": 1.3,
       "dte": 63,
       "entry_premium": 8.05,
-      "exit_premium": null,
-      "exit_reason": null,
-      "exit_ts": null,
+      "exit_premium": 5.95,
+      "exit_reason": "time_stop [self-scored]",
+      "exit_ts": "2026-11-17",
       "expiry": "2026-12-18",
       "features": "{\"confidence\": {\"expectancy_estimate\": 0.0587, \"level\": \"moderate\", \"min_bucket_n\": 307}, \"contract_source\": \"live chain\", \"exit_policy\": {\"stop_pct\": -0.5, \"target_pct\": 1.0, \"time_stop_frac\": 0.5}, \"sizing\": {\"contracts\": 1, \"dollar_risk\": 805.0, \"reason\": null, \"skip\": false}, \"term\": {\"source\": \"chain (BS-from-mid, as fitted)\", \"term_ok\": true, \"term_slope\": 0.023174929618835438}}",
       "flow_read": "Call-heavy flow (P/C 0.35)",
@@ -4286,12 +4361,12 @@
       "momentum_score": null,
       "occ_symbol": "ABBV261218C00300000",
       "opt_right": "call",
-      "pnl_dollars": null,
-      "pnl_pct": null,
-      "pnl_pct_net": null,
+      "pnl_dollars": -210.0,
+      "pnl_pct": -0.2608695652,
+      "pnl_pct_net": -0.262484472,
       "record_epoch": "original",
       "score": 80.5,
-      "status": "open",
+      "status": "closed",
       "strike": 300.0,
       "target_delta": 0.3730098448,
       "technical_score": null,
@@ -4669,6 +4744,68 @@
       "technical_score": null,
       "ticker": "PGR",
       "underlying_price": 233.1799926758
+    },
+    {
+      "alert_ts": "2026-11-17 21:58",
+      "commission": null,
+      "dte": null,
+      "entry_premium": null,
+      "exit_premium": null,
+      "exit_reason": "no contract - not scoreable: the alert was logged from a descriptor with no chain, so it has no strike/expiry to mark, no exit to apply and no date on which it could mature",
+      "exit_ts": null,
+      "expiry": null,
+      "features": "{\"confidence\": {\"expectancy_estimate\": 0.0481, \"level\": \"thin\", \"min_bucket_n\": 385}, \"contract_source\": \"descriptor (no chain)\", \"exit_policy\": {\"stop_pct\": -0.5, \"target_pct\": 1.0, \"time_stop_frac\": 0.5}, \"sizing\": {\"contracts\": 0, \"dollar_risk\": null, \"reason\": \"no live contract available\", \"skip\": true}, \"term\": {\"source\": \"unavailable\", \"term_ok\": null, \"term_slope\": null}}",
+      "flow_read": "Call-heavy flow (P/C 0.10)",
+      "horizon": "swing",
+      "id": 62,
+      "iv": null,
+      "iv_rank": null,
+      "labels": "[\"Uptrend (>50 & >200 DMA)\", \"Near 52-wk high\", \"Volume surge 1.5x\", \"Call-heavy flow (P/C 0.10)\", \"High IV 68% (rich premium)\"]",
+      "momentum_score": null,
+      "occ_symbol": null,
+      "opt_right": "call",
+      "pnl_dollars": null,
+      "pnl_pct": null,
+      "pnl_pct_net": null,
+      "record_epoch": "original",
+      "score": 80.2,
+      "status": "no_contract",
+      "strike": null,
+      "target_delta": null,
+      "technical_score": null,
+      "ticker": "MDLZ",
+      "underlying_price": 66.75
+    },
+    {
+      "alert_ts": "2026-11-18 00:00",
+      "commission": null,
+      "dte": null,
+      "entry_premium": null,
+      "exit_premium": null,
+      "exit_reason": "no contract - not scoreable: the alert was logged from a descriptor with no chain, so it has no strike/expiry to mark, no exit to apply and no date on which it could mature",
+      "exit_ts": null,
+      "expiry": null,
+      "features": "{\"confidence\": {\"expectancy_estimate\": 0.0481, \"level\": \"thin\", \"min_bucket_n\": 385}, \"contract_source\": \"descriptor (no chain)\", \"exit_policy\": {\"stop_pct\": -0.5, \"target_pct\": 1.0, \"time_stop_frac\": 0.5}, \"sizing\": {\"contracts\": 0, \"dollar_risk\": null, \"reason\": \"no live contract available\", \"skip\": true}, \"term\": {\"source\": \"unavailable\", \"term_ok\": null, \"term_slope\": null}}",
+      "flow_read": "Call-heavy flow (P/C 0.10)",
+      "horizon": "swing",
+      "id": 63,
+      "iv": null,
+      "iv_rank": null,
+      "labels": "[\"Uptrend (>50 & >200 DMA)\", \"Near 52-wk high\", \"Volume surge 1.5x\", \"Call-heavy flow (P/C 0.10)\", \"High IV 78% (rich premium)\"]",
+      "momentum_score": null,
+      "occ_symbol": null,
+      "opt_right": "call",
+      "pnl_dollars": null,
+      "pnl_pct": null,
+      "pnl_pct_net": null,
+      "record_epoch": "original",
+      "score": 80.2,
+      "status": "no_contract",
+      "strike": null,
+      "target_delta": null,
+      "technical_score": null,
+      "ticker": "MDLZ",
+      "underlying_price": 66.75
     }
   ],
   "paper_orders": [
@@ -6135,6 +6272,54 @@
       "ticker": "PGR",
       "time_stop_date": null,
       "updated_at": "2026-11-06T01:08:41"
+    },
+    {
+      "alert_id": 62,
+      "contracts": 1,
+      "created_at": "2026-11-18T02:36:47",
+      "entry_order_id": null,
+      "entry_premium": null,
+      "entry_ts": null,
+      "exit_order_id": null,
+      "exit_premium": null,
+      "exit_reason": null,
+      "exit_ts": null,
+      "expiry": null,
+      "last_mark": null,
+      "last_mark_ts": null,
+      "last_mid": null,
+      "note": "no contract on the alert (chain unavailable when it fired)",
+      "occ_symbol": null,
+      "state": "skipped",
+      "stop_premium": null,
+      "target_premium": null,
+      "ticker": "MDLZ",
+      "time_stop_date": null,
+      "updated_at": "2026-11-18T02:36:47"
+    },
+    {
+      "alert_id": 63,
+      "contracts": 1,
+      "created_at": "2026-11-18T02:36:47",
+      "entry_order_id": null,
+      "entry_premium": null,
+      "entry_ts": null,
+      "exit_order_id": null,
+      "exit_premium": null,
+      "exit_reason": null,
+      "exit_ts": null,
+      "expiry": null,
+      "last_mark": null,
+      "last_mark_ts": null,
+      "last_mid": null,
+      "note": "no contract on the alert (chain unavailable when it fired)",
+      "occ_symbol": null,
+      "state": "skipped",
+      "stop_premium": null,
+      "target_premium": null,
+      "ticker": "MDLZ",
+      "time_stop_date": null,
+      "updated_at": "2026-11-18T02:36:47"
     }
   ],
   "schema_version": 1,
