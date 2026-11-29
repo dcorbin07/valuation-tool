@@ -388,8 +388,21 @@ class TheFallbackIsAConfirmedWindow(unittest.TestCase):
         # that point, from the probe's answer and the aggregate on disk. So the dry run reports
         # it and this reads the report. The non-dry-run REFUSAL is still exercised directly
         # below, because that path returns before any fetch.
+        # **THE CLOCK IS PINNED, AND IT WAS NOT -- SO THIS TEST EXPIRED (item 87).**
+        #
+        # The aggregate offered below is fixed at 31-DEC-2025 / 31-MAR-2026, and "one quarter
+        # stale" is only true of it while the DERIVED window is one quarter ahead. That held when
+        # this was written and stopped holding as the calendar moved: by 2026-11-25 the builder
+        # derives 31-MAR-2026 itself, the fallback has nothing to step back from, and the label
+        # this asserts is correctly absent. It fails identically against item 86's builder, so it
+        # is not a regression -- it is a guard keyed on the clock, which this project has
+        # repointed several times.
+        #
+        # `as_of` is what the three sibling tests below already pass (`2026-10-04`), and the
+        # harness has always accepted it. Same date, for the same reason.
         rc, out, err, t = TheRunActuallyStops()._run(
-            [429] * 60, aggregate=("31-DEC-2025", "31-MAR-2026"), extra=("--dry-run",))
+            [429] * 60, aggregate=("31-DEC-2025", "31-MAR-2026"), extra=("--dry-run",),
+            as_of="2026-10-04")
         self.assertIn("FELL BACK", out)
         self.assertIn("01mar2026-31may2026", out, "it did not adopt the confirmed window")
         self.assertIn("13F one quarter stale", out, "the staleness is not labelled")

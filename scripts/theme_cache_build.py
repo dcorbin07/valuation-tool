@@ -469,6 +469,35 @@ def quarters_between(newer_iso: str, older_iso: str) -> int:
     return max(0, (a.year - b.year) * 4 + (a.month - b.month) // 3)
 
 
+#: The marker the assemble job greps to learn where the served file landed.
+#:
+#: **ITEM 87, AND IT IS ITEM 86's OWN REGRESSION.** The served file is named from the universe's
+#: `scan_date`, and item 86 changed that label when it made the crawl fall back off the closed
+#: broker: `broker_top_1500` became `live_universe_top_1500`. The workflow's Form 4 step still
+#: passed `--snapshot data/live_cache/served_broker_top_1500.json` -- a TYPED COPY of a name the
+#: other side derives -- so on 2026-11-08 all three shards finally succeeded and
+#: `themes-assemble` died 24 seconds in with "served snapshot not found".
+#:
+#: Two sides of one fact, one of them typed, is the `B7` shape and the fix is not a better
+#: string: the producer now PRINTS the path on a stable marker line and the consumer reads it.
+#: Neither side can be renamed without the other following.
+SERVED_PATH_MARKER = "SERVED_SNAPSHOT_PATH="
+
+
+def served_path_for(su: dict) -> str:
+    """Where the served file for universe `su` lands. ONE definition, used by both callers.
+
+    **FORWARD SLASHES, DELIBERATELY.** The marker line above is read by a bash step on a Linux
+    runner, and `os.path.join` on this project's own Windows machines emits backslashes -- which
+    bash does not treat as separators at all, so `data\\live_cache\\served_x.json` would reach
+    `--snapshot` as one impossible FILENAME rather than a path. Measured here rather than
+    guessed: the first cut of `--print-served-path` printed exactly that. `os.path` still reads
+    a forward-slash path correctly on Windows, so one spelling serves both.
+    """
+    return "/".join((os.path.dirname(cache_path()).replace("\\", "/").rstrip("/"),
+                     "served_%s.json" % str(su.get("scan_date") or "").replace(":", "_")))
+
+
 def write_served_file(su: dict, path: str) -> str:
     """Write the served universe where `load_served` can read it back.
 
@@ -898,7 +927,26 @@ def main(argv=None) -> int:
                           "once more with no --slice to assemble from what the shards fetched."))
     ap.add_argument("--limit", type=int, default=1500,
                     help="universe size for --universe broker (default: the scan's own 1500)")
+    ap.add_argument("--print-served-path", action="store_true",
+                    help=("resolve the universe, print where its served snapshot would be "
+                          "written, and exit. Crawls nothing and writes nothing. The Form 4 "
+                          "step uses this instead of typing the filename (item 87)."))
     a = ap.parse_args(argv)
+
+    # **RESOLVE-AND-PRINT, BEFORE ANY SEC PROBE OR DOWNLOAD.** The caller needs the path, not a
+    # build, and a mode that does the expensive work first would not be usable from a workflow
+    # step. It REFUSES rather than guessing when the universe cannot be resolved, because an
+    # empty line here would make the consumer fall back to the pinned snapshot -- which is the
+    # defect `fetch_all`'s own docstring records as having left `form4_live` empty.
+    if a.print_served_path:
+        _su = (served_from_universe(a.universe, limit=a.limit) if a.universe
+               else served_from_store())
+        if not _su.get("served"):
+            print("REFUSED: no universe resolved, so no served path exists (%s)"
+                  % _su.get("reason"), file=sys.stderr)
+            return 3
+        print("%s%s" % (SERVED_PATH_MARKER, served_path_for(_su)))
+        return 0
 
     # ARGUMENT VALIDATION FIRST, before the universe resolution, the SEC probe or any download.
     # A first cut checked this after resolving the universe, so a bad universe short-circuited
@@ -1103,10 +1151,13 @@ def main(argv=None) -> int:
     # the population the report already named, rather than learning a second way to be given a
     # universe.
     if a.universe:
-        _served_path = os.path.join(os.path.dirname(cache_path()),
-                                    "served_%s.json" % su["scan_date"].replace(":", "_"))
+        _served_path = served_path_for(su)
         write_served_file(su, _served_path)
         print("  served file  %s" % _served_path)
+        # THE MACHINE-READABLE LINE, so the workflow's Form 4 step stops typing this name. See
+        # `SERVED_PATH_MARKER`: item 86 renamed the universe's label and the typed copy in the
+        # workflow went stale, which cost the 2026-11-08 assemble.
+        print("%s%s" % (SERVED_PATH_MARKER, _served_path))
     else:
         _served_path = None
     # `shares_asof` makes the xbrl leg keep the shares-outstanding LEVEL at the period end,

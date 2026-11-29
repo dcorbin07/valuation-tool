@@ -459,10 +459,32 @@ jobs:
           SEC_USER_AGENT: "Donovan Corbin donniecorbin6@gmail.com"
           TRADIER_TOKEN: ${{ secrets.TRADIER_TOKEN }}
           TRADIER_ENV: live
+        # **THE SNAPSHOT PATH IS ASKED FOR, NOT TYPED (item 87).** This step used to pass
+        # `--snapshot data/live_cache/served_broker_top_1500.json`, a typed copy of a name the
+        # builder DERIVES from the universe's own label. Item 86 changed that label when it made
+        # the crawl fall back off the closed broker -- `broker_top_1500` became
+        # `live_universe_top_1500` -- and on 2026-11-08 all three shards finally succeeded while
+        # this step died 24 seconds in: "served snapshot not found". Two sides of one fact, one
+        # of them typed, is the `B7` shape, so the builder prints the path on a stable marker
+        # and this reads it back.
+        #
+        # IT REFUSES RATHER THAN FALLING BACK. An empty `--snapshot` makes `fetch4` read
+        # `live_theme_sources.SNAPSHOT`, the pinned 2026-08-08 file that is not in the checkout
+        # -- the defect that left `form4_live` empty -- so an unresolvable path must stop this
+        # step rather than quietly crawl the wrong universe.
         run: |
+          set -uo pipefail
           python scripts/theme_cache_build.py --universe broker --slice 0/1 || true
-          python -m scripts.fidelity2_rebuild fetch4 --current \
-            --snapshot data/live_cache/served_broker_top_1500.json
+          SNAP=$(python scripts/theme_cache_build.py --universe broker --print-served-path \
+                 | sed -n 's/^SERVED_SNAPSHOT_PATH=//p' | tail -1)
+          if [ -z "${SNAP:-}" ]; then
+            echo "::error::could not resolve the served snapshot path"; exit 1
+          fi
+          echo "served snapshot: $SNAP"
+          if [ ! -f "$SNAP" ]; then
+            echo "::error::the crawl did not write $SNAP"; exit 1
+          fi
+          python -m scripts.fidelity2_rebuild fetch4 --current --snapshot "$SNAP"
       - name: Assemble the theme cache
         env:
           SEC_USER_AGENT: "Donovan Corbin donniecorbin6@gmail.com"
