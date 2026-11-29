@@ -25080,3 +25080,251 @@ failing before, and `test_proposal_auto_scan_themes` 2 failures before and 0 aft
 `scripts/i86_before.py`, two expired guards repointed in `tests/test_item85.py` and
 `tests/test_item42_basis_label.py`, and the book-path census reconciled in
 `tests/test_index_book_publish.py`.
+
+## ITEM 87 — two of the three failures are item 86's own, and the paper rebalance is stuck on something else entirely
+
+The three failures, and the thing worth leading with is that I caused two of them:
+
+| what | cause | whose |
+|---|---|---|
+| `themes-assemble` (11-08) | item 86 renamed the universe label; the workflow still typed the old snapshot filename | **mine, item 86** |
+| LIVE CHECK (11-09) | item 86's age rule written as two EQUALITY tests where the sentence says ORDERING | **mine, item 86** |
+| intraday scan (11-12 + 3 more) | `if not price or price <= 0` does not refuse NaN | long-standing |
+
+And **#4's answer is not the one the brief expects**: the orders window is no longer what is
+blocking the paper rebalance.
+
+### 1. THE SHARDS NOW WORK AND THE ASSEMBLE BROKE — ON A FILENAME I CHANGED
+
+Item 86's fix is confirmed: **all three crawl shards SUCCEEDED** on 2026-11-08, where every
+Sunday since Tradier closed they had died in 2-3 seconds. Then `themes-assemble` failed 24
+seconds in:
+
+    served snapshot not found: data/live_cache/served_broker_top_1500.json
+
+**The filename is DERIVED from the universe's own label, and item 86 changed that label.** The
+crawl names the file from `su["scan_date"]`, which went `broker_top_1500` ->
+`live_universe_top_1500` when I made it fall back off the closed broker. The workflow's Form 4
+step still passed `--snapshot data/live_cache/served_broker_top_1500.json` — a TYPED COPY of a
+name the other side computes. Measured rather than inferred: the builder writes
+`served_live_universe_top_1500.json` and the step asked for `served_broker_top_1500.json`,
+`MATCH: False`.
+
+**THE FIX IS NOT A BETTER STRING.** Two sides of one fact, one of them typed, is the `B7` shape,
+so the producer now prints the path on a stable marker (`SERVED_SNAPSHOT_PATH=`) and the consumer
+reads it back. There is also a `--print-served-path` mode that resolves the universe, prints the
+path and exits — crawling nothing, writing nothing — so the workflow can ask instead of type.
+Neither side can be renamed without the other following.
+
+**AND IT REFUSES RATHER THAN FALLING BACK.** An empty `--snapshot` makes `fetch4` read
+`live_theme_sources.SNAPSHOT`, the pinned 2026-08-08 file that is not in the checkout — the
+defect that left `form4_live` empty — so an unresolvable path stops the step. Pinned in both
+places: the mode exits 3 and prints no marker, and the workflow greps for it and errors.
+
+**A WHOLE SUITE WAS PINNING THE TYPED NAME, WHICH IS WHY NOTHING CAUGHT IT.**
+`test_theme_cache_fresh_runner.py` asserted `served_broker_top_1500.json` **six times**, from its
+own hand-written fixture — so it was testing its own fixture, stayed green at 13 of 13, and said
+nothing while production wrote a different name. Its own fourth bullet states the property it was
+supposed to hold (*"the served file lands where `--snapshot` names it, which is what the assemble
+job passes to `fetch4`"*). Every assertion now derives the name from the shipped
+`served_path_for`, and a new class pins the AGREEMENT rather than the name.
+
+**PROVED ON THE EVENT IT WAS WRITTEN FOR:** the Form 4 step was restored to its 11-08 text and
+the new class goes **RED, 2 of 8**, then the file was restored byte-for-byte.
+
+**A DEFECT OF MY OWN IN THAT FIX, found by running it rather than reading it:** the first cut
+printed `data\live_cache\served_...json`, because `os.path.join` on this machine emits
+backslashes — which bash does not treat as separators at all, so it would have reached
+`--snapshot` as one impossible FILENAME on the Linux runner. Forward slashes now, which `os.path`
+still reads correctly on Windows, and it is pinned.
+
+**WHAT THE LIVE SCORE READS NOW:** the cache is still the **2026-10-06** build — `age_days 49`
+against `max_age_days 120`, 1,424 rows against 1,457 scored names — and all three themes
+contribute: `institutional 0.70`, `insider 0.70`, `capital_discipline 0.93`. Nothing is degraded
+today; the next Sunday crawl (2026-11-29) is the one that will refresh it, and it needs Don to
+install the workflow first.
+
+**IT RECURRED WHILE THIS ITEM WAS BEING WRITTEN, which is the confirmation rather than a
+coincidence.** The 2026-11-29 Sunday run (`46282779892`) reads the same way: `themes (0)`,
+`themes (1)` and `themes (2)` all SUCCESS, `themes-assemble` FAILURE, and its log carries the
+identical line — `served snapshot not found: data/live_cache/served_broker_top_1500.json`. So the
+diagnosis is right, the fix is the right one, and it is blocked on nothing but the installer: the
+crawl will keep sharding successfully and failing at the assemble every Sunday until Don installs
+`pending_workflows/auto-scan.yml`.
+
+### 2. `round(NaN)` — AND IT IS FOUR FAILURES, NOT ONE
+
+    ValueError: cannot convert float NaN to integer
+      at valuation/intraday/contracts.py line 30, in contract_idea
+
+**Not a late cron and not a dead source: a code error.** `contract_idea`'s guard is
+`if not price or price <= 0`, and **NaN defeats both halves** — `not float('nan')` is False and
+`nan <= 0` is False — so a NaN price walks through to `round(price * 0.05)`. Reproduced directly
+before changing anything.
+
+**THE BRIEF SUGGESTS A ONE-OFF AND IT IS NOT.** Every intraday job since 11-05, measured: **26
+successes and FOUR failures — 11-12, 11-17, 11-24 and 11-25 (yesterday)** — and all four carry
+the identical `ValueError` at the identical line. One recurring defect, roughly weekly, each one
+taking that evening's whole feed with it.
+
+The NaN is reachable the ordinary way rather than being a product fault: `technical.py:85` sets
+`price = float(close[-1])`, so one vendor bar with a NaN last close is enough. The project's own
+rule for a missing quote is to refuse the row, which is what the repaired guard does — present,
+finite and positive. `None` and `0` were already refused and still are; the hole was only ever
+the non-number that compares False against everything. A NaN **IV** now falls back to the
+documented 0.30 instead of poisoning the row.
+
+**PROVED INERT WHERE THE INPUTS WERE ALWAYS VALID: 288 price/iv/horizon/direction combinations
+compared against the old implementation, ZERO differences.** So the only behaviour change is
+refusing the non-numbers.
+
+### 3. THE LIVE CHECK's ONE FAIL IS MY OWN RULE, WRITTEN AS THE WRONG KIND OF COMPARISON
+
+Item 86's due-time fixes are working — the two checks that used to fail now PASS with their
+reasons, and the 11-09 report is **30 passed, 1 failed, 0 skipped**. The one FAIL:
+
+    FAIL  signals feed is current   run_time '2026-11-07 00:11' is older than the
+                                    previous session (2026-11-06)
+
+**2026-11-07 IS LATER THAN 2026-11-06, so the message contradicts itself.** The feed was stamped
+a **SATURDAY** — Friday's 13:23Z cron delivered past midnight UTC — and my item-86 rule asked
+only whether that string EQUALLED today (11-09) or the previous session (11-06). It equalled
+neither while being newer than both. **A false alarm, fixed in the check**, because "no older
+than the previous session" is an ORDERING question and I wrote it as two equality tests. A date
+is not a member of the session list just because it is recent.
+
+The comparison is now `>=` against the previous session, which is what the sentence always meant,
+with the real 11-09 case pinned as a test alongside a genuinely-stale feed that must still fail.
+
+**AND THE ORDERING NEEDED A GUARD OF ITS OWN, in the one direction a staleness check must never
+fail in.** Lexicographic comparison is exact for ISO dates and nonsense for anything else:
+`"never" > "2026-11-06"` is **True**, so a junk `run_time` would have read as a current feed.
+`_looks_like_a_date` closes that, and every junk stamp is pinned to FAIL.
+
+### 4. THE PAPER REBALANCE IS NOT BLOCKED BY THE WINDOW ANY MORE — IT IS BLOCKED ON ROKU
+
+**The 10-22 event is still open** (`event_closed: false`, day 34), but item 86's diagnosis has
+been superseded and the new one is sharper. Measured across the newest **30 cycles**:
+
+    acted: 0 | blocked by ROKU parity: 30 | outside the window: 0 | other: 0
+
+**Nine of those thirty were fully priced (81/81) and INSIDE the window** — 2026-11-20 at 15:39
+ET, `session ok: True`, preflight reached — and they still sent nothing, on one problem:
+
+    this slot's record holds ROKU and the broker reports no such position
+
+**That guard is correct and must not be bypassed.** Its own comment says why: a disagreement
+means one of the two is wrong and trading on either would be a guess. So this is a **real product
+fault**, not a check artefact, and the repair is not a lane's to make.
+
+**WHICH SIDE IS WRONG, measured rather than assumed: the BROKER is right and the record is
+stale.** The slot's record holds **8.598 ROKU**; the broker reports **81 positions and no ROKU**;
+and on the shipped free price vendor **ROKU returns 2 rows against AAPL's 1,254**, ending
+**2026-11-09** at a flat repeated price — the signature of a symbol that stopped trading. The
+record and the Index book agree perfectly with each other (81 of 81), so the disagreement is
+purely record-vs-broker.
+
+**THE HONEST LIMIT: the cycle body reports `broker_positions_read: 81` as a COUNT, not a list**,
+so I cannot name from here which symbol replaced ROKU at the broker. And **there is no delisting
+path in the live slot code at all** — no `delisted`, `ceased` or `halted` handling in
+`live_slots.py` or `live_cycle.py` — so this is an unhandled case rather than a mishandled one.
+Inventing a record-editing mechanism underneath a trading guard is exactly the kind of change
+that needs Don, so it is reported and NOT built.
+
+**WHAT DID MOVE, which is the good news:** held names **80 -> 81** and fills **606 -> 611** since
+item 86, so the book is one name fuller. **No rejected orders anywhere** — zero `ok: false` and
+`order_read: ok` across every cycle read.
+
+**AND IF THE WINDOW EVER BINDS AGAIN, here is the measurement for it.** The five live-cycle crons
+are delivered **3.0 to 7.4 hours late, median 5.8** (24 scheduled runs), and **6 of 24 did land
+inside 14:35-20:45Z** — so the scheduler CAN hit the window, from the early crons. The three
+early ones (11:30, 12:00, 12:30Z) tolerate the entire measured delay range; 16:10Z misses at the
+median. No change is proposed, because the window is not today's blocker and moving crons to fix
+a problem that is not the problem would be the wrong repair.
+
+### 5. THE TWO LEFTOVERS
+
+**`fetch-depth: 0` still needs installing, and it is an UPGRADE rather than a blocker.** Item
+86's test-side fix is what unblocked the weekly record, and it is working: `valreads-record` has
+**succeeded three weeks running** (11-08, 11-15, 11-22) after three straight failures, with
+**"Commit the week -> success"** and the suite reading **`OK (skipped=1)`** — exactly the designed
+behaviour, the blind-register guard reporting UNVERIFIABLE in a shallow clone rather than
+violated. Installing `fetch-depth: 0` turns that skip into a real check. Nothing is lost while it
+waits.
+
+**Removing `rebalance_build_2026-10-22.py` needs nothing beyond deleting the file.** Measured:
+nothing imports it, nothing schedules it, and the only references anywhere are documents
+(`DECISIONS.md`, two handoffs, one prompt). Item 86 registered it in the book-path consumer
+census, and that assertion is **one-directional** (`set(hits) - expected`), so the entry goes
+inert the moment the file goes — no test edit, no follow-up commit. Its own first line says it
+should not be in the repo.
+
+### A FOURTH RED SUITE, PRE-EXISTING AND CLOCK-SHAPED
+
+`test_theme_cache_throttle` was failing on `"13F one quarter stale"` not appearing. **Attributed
+rather than assumed: it fails identically against item 86's builder**, so it is not item 87's. It
+pins an aggregate at 31-DEC-2025 / 31-MAR-2026 and expects the LIVE clock to derive one quarter
+ahead of it — true when written, false now that the builder derives 31-MAR-2026 itself, at which
+point the fallback has nothing to step back from and the label is correctly absent. A guard keyed
+on the clock, which this project has repointed several times. Pinned to `as_of="2026-10-04"`,
+which is what its three sibling tests already pass.
+
+**AND IT IS STILL A REAL GUARD, mutation-tested — with a correction to my own first attempt.** My
+first mutation replaced the literal `13F one quarter stale` in the source and was **not caught**,
+which looked like a toothless test. It was an INERT MUTATION: the label is composed from
+`"13F %s quarter%s stale"`, so that literal does not exist in the code at all. Mutating the real
+template, and the `n <= 0` boundary, is caught **2 of 2**, with the source restored byte-for-byte.
+
+### A FIFTH RED SUITE, AND IT HAD SILENCED A COPYRIGHT GUARD
+
+The gate also came back red on `test_tidemark_surface` — another lane's page, nothing item 87
+touched, and **pre-existing: both failures reproduce with my work stashed.** The cause is the same
+family as the throttle fixture one item above, and the consequence is worse.
+
+**THE TIDEMARK VINTAGE AGED OUT.** `2026-08-17` is **104 days old against a pre-committed 90-day
+limit**, so `markets()` correctly takes its stale branch — which builds its nine keys as LITERALS
+rather than projecting onto `MARKET_KEYS`, deliberately, so a suppressed reading carries no tier
+and no number. **The page is right.** What broke is every test that read the projection through
+today's clock:
+
+  * the sentinel control could not plant a sentinel at all, and reported *"the check above proves
+    nothing"* **about itself**;
+  * `test_bitcoins_refusal_is_rendered_as_a_refusal_not_a_gap` asserted bitcoin's own refusal
+    prose on the page, which the stale branch legitimately replaces.
+
+**AND THE SERIOUS ONE, FOUND BY MUTATION RATHER THAN BY READING: THE LICENCE PIN HAD GONE
+QUIET.** `test_no_licensed_level_reaches_the_payload` exists for MB25's one hard rule — a
+Case-Shiller or NAREIT level must never reach the page — and it reads `payload()`, which while
+stale never executes the projection. Measured: replacing that projection with `dict(m)`, which
+lets every source field straight through, was **NOT CAUGHT**. A copyright guard that stops
+measuring because a vintage got old is exactly the shape this project has repointed repeatedly,
+and it would have stayed quiet until someone noticed the page had grown a field.
+
+All three now assert BOTH branches explicitly, from days DERIVED from `VINTAGE` and
+`STALE_AFTER_DAYS` rather than from the clock, so they keep working across every future vintage.
+**Verified by mutation: with the projection replaced the suite now goes RED on the licence pin**,
+and the source was restored byte-for-byte. 25 of 25.
+
+**A CORRECTION TO MY OWN FIRST ATTEMPT, measured rather than argued.** My first fallback asserted
+the page would carry the word "stale" while stale. It does not — the banner reads *"No readings
+are shown. The vintage is 104 days old, past the pre-committed limit of 90."* And looking properly
+showed something I had assumed away: the template groups rows by `tier`
+(`selectattr('tier','equalto',tier.tier)`) and the stale branch sets every `tier` to None, so
+**all sixteen market rows drop out of the page entirely.** The page is still honest, because that
+banner covers them — one refusal instead of sixteen — which is what the test now asserts, in the
+page's own words rather than mine.
+
+### NOT DONE, NAMED SO IT IS NOT MISTAKEN FOR DONE
+
+**No `.github/` change** — the Form 4 fix is in `pending_workflows/auto-scan.yml` and needs Don's
+installer; until then the Sunday crawl will shard successfully and fail at the assemble exactly as
+it did on 11-08. **The ROKU parity blocker is NOT repaired** and no record was edited. **No cron
+was moved.** The three lost valreads weeks remain lost. **No percentage moved, no live order, no
+key or token printed, nothing appended to the record by hand, `DECISIONS.md` untouched.**
+
+**20 new tests, 19 of 19 touched suites green; the pre-fix control scores 9 of 20 failing before
+and restores every source byte-for-byte.** `scripts/theme_cache_build.py`,
+`scripts/live_check.py`, `valuation/intraday/contracts.py`, `pending_workflows/auto-scan.yml`,
+`tests/test_item87.py`, `tests/test_theme_cache_fresh_runner.py`,
+`tests/test_theme_cache_throttle.py`, `tests/test_tidemark_surface.py`,
+`scripts/i87_before.py`.

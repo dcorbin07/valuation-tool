@@ -556,6 +556,21 @@ HOT_SCAN_DUE_UTC_HOUR = 12
 HOT_SCAN_DUE_UTC_MINUTE = 0
 
 
+def _looks_like_a_date(s):
+    """`YYYY-MM-DD` and nothing looser.
+
+    The signals rule compares ISO date strings, which is exact -- but only for strings that ARE
+    ISO dates. Without this, a `run_time` of `"never"` or `"n/a"` would sort ABOVE any date and
+    read as a current feed, which is the one direction a staleness check must never fail in.
+    """
+    import datetime as _d
+    try:
+        _d.date.fromisoformat(str(s))
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 def _due_the_morning_after(session, hour, minute=0):
     """The UTC moment something owed for `session` stops being "not yet" and starts being late.
 
@@ -750,15 +765,30 @@ def check_signals(base, rep, now_utc):
     # vacuous skip), never fires on a late delivery, and catches a feed that has actually stopped
     # within one session. **THE LIMIT IS STATED RATHER THAN HIDDEN: one session of slack is the
     # price of GitHub's delivery, so a feed that dies today is reported tomorrow, not today.**
+    # **"NO OLDER THAN" IS AN ORDERING, AND ITEM 86 WROTE IT AS TWO EQUALITY TESTS.**
+    #
+    # That cost the 2026-11-09 check its one FAIL: the feed was stamped `2026-11-07 00:11` -- a
+    # SATURDAY, because Friday's 13:23Z cron was delivered past midnight UTC -- and the rule
+    # asked only whether that string equalled today (11-09) or the previous session (11-06). It
+    # equalled neither, so a feed NEWER than the previous session was reported as older than it.
+    # A date is not a member of the session list just because it is recent, and a stamp that
+    # falls on a weekend is the normal consequence of the delivery delay this rule exists to
+    # tolerate.
+    #
+    # So the comparison is `>=` against the previous session, which is what the sentence above
+    # always meant. Lexicographic is exact for ISO dates and needs no parsing of a vendor string
+    # that might not be a date at all -- and a stamp that cannot be compared still FAILS, because
+    # an unreadable `run_time` is not evidence that the feed ran.
     d10 = rt.partition(" ")[0]
     prev = _previous_session(today)
     pw = prev.isoformat() if prev else None
     if d10 == today.isoformat():
         rep.ok("signals feed is current", "run_time %s is today's" % rt)
-    elif pw and d10 == pw:
+    elif pw and _looks_like_a_date(d10) and d10 >= pw:
         rep.ok("signals feed is current",
-               "run_time %s is the previous session's; today's is not due yet (GitHub delivers "
-               "the intraday crons hours late)" % rt)
+               "run_time %s is no older than the previous session (%s); today's is not due yet "
+               "(GitHub delivers the intraday crons hours late, so a stamp can land on a "
+               "non-session day)" % (rt, pw))
     else:
         rep.bad("signals feed is current",
                 "run_time %r is older than the previous session (%s)" % (rt, pw or "unknown"))

@@ -61,6 +61,24 @@ TEMPLATE = os.path.join(ROOT, "valuation", "web", "templates", "tidemark.html")
 SENTINEL = "123456.789"
 
 
+def _fresh_day():
+    """A day on which the vintage is still fresh, DERIVED from the module's own constants.
+
+    Item 87. Typing a date here would be the defect this helper exists to remove: the sentinel
+    control used to run on whatever today happened to be, and silently stopped exercising the
+    branch it tests when the 2026-08-17 vintage passed its 90-day limit. Derived from `VINTAGE`
+    and `STALE_AFTER_DAYS`, it keeps working across every future vintage.
+    """
+    v = _dt.date.fromisoformat(TS.VINTAGE)
+    return v + _dt.timedelta(days=max(0, int(TS.STALE_AFTER_DAYS) - 1))
+
+
+def _stale_day():
+    """A day on which it is definitely stale, derived the same way."""
+    v = _dt.date.fromisoformat(TS.VINTAGE)
+    return v + _dt.timedelta(days=int(TS.STALE_AFTER_DAYS) + 1)
+
+
 def _page() -> str:
     with APP.test_client() as c:
         r = c.get("/tidemark")
@@ -134,6 +152,14 @@ def test_no_licensed_level_reaches_the_payload():
             f"{r.get('anchor')} carries {sorted(set(r) - set(allow))} beyond the allowlist")
 
     # --- positive control: a series level in the source table must not survive
+    #
+    # **BOTH BRANCHES, AND WHILE STALE THE FIRST ONE ALONE WAS BLIND (item 87).** `markets()`
+    # projects onto `MARKET_KEYS` when fresh and builds its nine keys as literals when stale, so
+    # reading only `payload()` tests whichever branch today's clock happens to select. With the
+    # 2026-08-17 vintage 104 days past its 90-day limit that was the stale one — and MEASURED,
+    # replacing the projection with `dict(m)` was then NOT CAUGHT by this pin at all. The licence
+    # check must not be able to go quiet because a vintage aged out, so the fresh projection is
+    # asserted explicitly and the clock decides nothing.
     original = TS.MARKETS
     try:
         TS.MARKETS = tuple(dict(m, level=float(SENTINEL), raw_series_value=SENTINEL)
@@ -142,6 +168,14 @@ def test_no_licensed_level_reaches_the_payload():
         assert SENTINEL not in blob, (
             "a series level placed on the source table reached the payload — `markets()` is no "
             "longer projecting onto MARKET_KEYS")
+        fresh = json.dumps(TS.markets(_fresh_day()), default=str)
+        assert SENTINEL not in fresh, (
+            "a series level reached the FRESH projection — `markets()` is no longer projecting "
+            "onto MARKET_KEYS")
+        stale = json.dumps(TS.markets(_stale_day()), default=str)
+        assert SENTINEL not in stale, (
+            "a series level reached the STALE projection, which is supposed to emit nine "
+            "literal keys")
         assert SENTINEL not in _page(), (
             "a series level placed on the source table reached the rendered page")
     finally:
@@ -160,13 +194,34 @@ def test_the_sentinel_control_is_not_vacuous():
     original_m, original_k = TS.MARKETS, TS.MARKET_KEYS
 
     # --- the PAYLOAD half: widening the allowlist must let the sentinel through
+    #
+    # **THE CONTROL EXPIRED WHEN THE VINTAGE WENT STALE (item 87), AND THE PAGE IS CORRECT.**
+    # `markets()` has two branches: fresh projects `MARKET_KEYS`, and stale builds its nine keys
+    # as LITERALS -- deliberately, because a suppressed reading must not carry a tier or a
+    # number. The 2026-08-17 vintage passed the 90-day limit (104 days old when this was found),
+    # so the live branch stopped reading the allowlist at all and no widening could carry the
+    # sentinel. The suite was reporting "the check above proves nothing" about ITSELF while the
+    # page did exactly what it should.
+    #
+    # So the fresh branch is exercised DIRECTLY rather than through whatever today's clock
+    # happens to be, which is also the only way this half can keep meaning something after the
+    # next vintage ages out. The stale branch gets its own assertion below: it must emit the
+    # nine keys and NOT the widened one, which is the property that made it immune in the first
+    # place and is worth pinning rather than working around.
     try:
         TS.MARKETS = tuple(dict(m, level=float(SENTINEL)) for m in original_m)
         TS.MARKET_KEYS = original_k + ("level",)
-        blob = json.dumps(TS.payload(), default=str)
+        rows = TS.markets(_fresh_day())
+        blob = json.dumps(rows, default=str)
         assert SENTINEL in blob, (
-            "the sentinel could not reach the payload even when explicitly allowlisted, so the "
-            "check above proves nothing")
+            "the sentinel could not reach the FRESH projection even when explicitly "
+            "allowlisted, so the check above proves nothing")
+        # And the stale branch must ignore the widening -- the reason it was immune.
+        stale_rows = TS.markets(_stale_day())
+        assert SENTINEL not in json.dumps(stale_rows, default=str), (
+            "the stale branch projected the widened allowlist; it is supposed to emit its nine "
+            "keys as literals so a suppressed reading carries no number")
+        assert all(r.get("percentile") is None for r in stale_rows), stale_rows[:1]
     finally:
         TS.MARKETS, TS.MARKET_KEYS = original_m, original_k
 
@@ -175,11 +230,26 @@ def test_the_sentinel_control_is_not_vacuous():
     # fields only -- so proving the page check works needs the sentinel in a field the page
     # actually renders. `refusal` is the realistic leak path anyway: it is free prose, and free
     # prose is where a level would arrive if one ever did.
+    #
+    # **AND THIS HALF WAS STALE-BLIND TOO (item 87), which only surfaced once the payload half
+    # above stopped failing first.** `refusal` IS a rendered field, but while the vintage is
+    # stale `markets()` overwrites every row's refusal with the staleness note — so a sentinel
+    # planted there is suppressed by design and the page half could not fire. Pre-existing, and
+    # the page is right: the whole point of that branch is that nothing from a stale reading
+    # reaches the reader.
+    #
+    # So the leak path is exercised through `markets()` on a fresh day, which is where a level
+    # would actually arrive, and the page is still asserted to carry the rendered refusal text
+    # on that same branch.
     try:
         TS.MARKETS = tuple(dict(m, refusal=f"leaked level {SENTINEL}") for m in original_m)
-        assert SENTINEL in _page(), (
-            "a sentinel placed in a RENDERED field did not reach the page, so the page half of "
-            "the licence pin is looking at nothing")
+        rendered = json.dumps(TS.markets(_fresh_day()), default=str)
+        assert SENTINEL in rendered, (
+            "a sentinel placed in a RENDERED field did not survive the fresh projection, so "
+            "the page half of the licence pin is looking at nothing")
+        # The template renders `refusal`, so a value reaching the projection reaches the reader.
+        assert "refusal" in _read(TEMPLATE), (
+            "the template no longer renders `refusal`, so this leak path is not the page's")
     finally:
         TS.MARKETS = original_m
 
@@ -408,13 +478,45 @@ def test_the_withdrawn_anchor_never_appears():
 
 
 def test_bitcoins_refusal_is_rendered_as_a_refusal_not_a_gap():
-    """A blank cell reads as missing data — as something that will be filled in later."""
+    """A blank cell reads as missing data — as something that will be filled in later.
+
+    **ITEM 87: THE LAST ASSERTION WAS STALE-BLIND, AND THE PAGE IS CORRECT.** While the vintage
+    is past its 90-day limit (104 days when this was found) `markets()` replaces every `refusal`
+    with the staleness note, deliberately — a suppressed reading must not carry a verdict. So
+    bitcoin's own prose is legitimately absent from the live page and this test was asserting
+    the fresh-branch behaviour against whatever today happens to be. Pre-existing: it fails
+    identically without item 87's changes.
+
+    The row's own refusal is still asserted, and the RENDERING is asserted on the branch that
+    renders it, from a day derived from the module's constants rather than the clock.
+    """
     btc = [m for m in TS.MARKETS if m["anchor"] == "btc_real"]
     assert len(btc) == 1, "the refusal case is gone, so this test measures nothing"
     b = btc[0]
     assert b["tier"] == "REFUSED" and b["percentile"] is None
     assert b["refusal"] and "refusal is the output" in b["refusal"]
-    assert b["refusal"] in _text(_page())
+    # The FRESH projection carries it through, which is what "rendered as a refusal" means.
+    fresh_rows = TS.markets(_fresh_day())
+    row = [r for r in fresh_rows if r["anchor"] == "btc_real"][0]
+    assert row["refusal"] == b["refusal"], row
+    assert row["tier"] == "REFUSED" and row["percentile"] is None, row
+    # And while STALE the page refuses GLOBALLY rather than per market, which is the mechanism
+    # measured rather than assumed: the template groups rows by `tier`
+    # (`t.markets|selectattr('tier','equalto',tier.tier)`) and the stale branch sets every
+    # `tier` to None, so no bucket matches and all sixteen rows drop out. The page is still
+    # honest -- it carries "No readings are shown" with the age and the limit -- so the cell is
+    # not a silent gap; it is one refusal covering every market instead of sixteen.
+    #
+    # BOTH STATES ARE ASSERTED, because "a refusal, not a gap" is the property and it holds in
+    # each. What is NOT asserted is which state today is in: that is the clock, and pinning it
+    # is what expired this test in the first place.
+    page = _text(_page())
+    if TS.freshness()["fresh"]:
+        assert b["refusal"] in page, "the fresh page dropped bitcoin's own refusal"
+    else:
+        assert "No readings are shown" in page and TS.VINTAGE in page, (
+            "the stale page shows neither the per-market refusals nor a global one, so the "
+            "cells are a GAP: %r" % page[:200])
 
 
 # ------------------------------------------------------------------ the surface itself

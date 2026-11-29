@@ -18,13 +18,37 @@ _CALL_DELTA = {"short": 40, "swing": 35, "position": 30}
 _SHORT_PUT_DELTA = {"short": 30, "swing": 25, "position": 20}
 
 
+def _usable(x) -> bool:
+    """A number this function can do arithmetic with: present, finite and positive.
+
+    **ITEM 87. `if not price or price <= 0` DOES NOT REFUSE NaN, AND THAT TOOK THE INTRADAY
+    SCAN DOWN.** Both halves of that guard are False for NaN -- `not float('nan')` is False and
+    `nan <= 0` is False -- so a NaN price walked through to `round(price * 0.05)` and raised
+    `ValueError: cannot convert float NaN to integer` (run 43137927570, 2026-11-12 01:56Z, three
+    seconds in, taking the whole feed with it). Measured, not reasoned about: the guard was fed a
+    NaN here and let it past.
+
+    NaN is reachable the ordinary way. `technical.py:85` sets `price = float(close[-1])`, so one
+    vendor bar whose last close is NaN is enough -- a missing quote, not a product fault -- and
+    the project's own rule for that is to refuse the row rather than compute on it. `None` and
+    `0` were already refused and still are; the hole was only ever the non-number that compares
+    False against everything.
+    """
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return False
+    return v == v and v not in (float("inf"), float("-inf")) and v > 0
+
+
 def contract_idea(price: Optional[float], iv: Optional[float], horizon: str = "swing",
                   direction: str = "bull") -> Optional[dict]:
-    if not price or price <= 0:
+    if not _usable(price):
         return None
+    price = float(price)
     lo, hi = _DTE.get(horizon, _DTE["swing"])
     mid = (lo + hi) // 2
-    ivv = iv if (iv and iv > 0) else 0.30                 # fallback IV when the chain is thin
+    ivv = float(iv) if _usable(iv) else 0.30              # fallback IV when the chain is thin
     em = price * ivv * (mid / 365.0) ** 0.5               # ~1-sigma move over ~mid DTE
     em_pct = em / price
     width = max(1.0, round(price * 0.05))                 # ~5%-wide spread, min $1

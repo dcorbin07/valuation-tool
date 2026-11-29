@@ -49,15 +49,28 @@ import state_isolation   # noqa: E402,F401  — LA15: temp state only. Import BE
 
 from scripts import theme_cache_build as TCB    # noqa: E402
 
-#: What the broker leg returns for the themes job, in `served_from_store`'s own shape. The
-#: `scan_date` is the real one -- `served_from_universe` sets `"broker_top_%d" % limit` -- and it
-#: is what makes the filename `served_broker_top_1500.json`, the exact path run #541 died on.
+#: What the broker leg returns for the themes job, in `served_from_store`'s own shape.
+#:
+#: **ITEM 87 STOPPED THIS FIXTURE FROM DECIDING THE FILENAME, because that is what let the
+#: 2026-11-08 assemble fail against a green suite.** The `scan_date` here used to be the typed
+#: literal `broker_top_1500`, and every assertion below checked that the file landed at
+#: `served_broker_top_1500.json` -- so the suite was testing its own fixture. Item 86 changed the
+#: real label to `live_universe_top_1500` when it made the crawl fall back off the closed broker,
+#: production started writing a different name, and nothing here noticed: all three shards
+#: succeeded and `themes-assemble` died 24 seconds in on "served snapshot not found".
+#:
+#: The label is still a literal, because a fixture needs a value -- but `SERVED_NAME` below is
+#: DERIVED from the builder's own `served_path_for`, so the assertions follow the production
+#: rule wherever it goes, and `TheFilenameFollowsTheRealUniverse` pins the two together.
 SERVED = {
     "served": [{"ticker": "AAPL", "market_cap": None, "sector": ""},
                {"ticker": "MSFT", "market_cap": None, "sector": ""}],
     "scan_date": "broker_top_1500",
     "reason": "the broker liquidity ranking",
 }
+
+#: The served filename for the fixture above, from the SHIPPED rule rather than retyped.
+SERVED_NAME = os.path.basename(TCB.served_path_for(SERVED))
 
 #: SHARADAR-STYLE LABELS, and my first cut used `"2026Q2"` and was REFUSED -- correctly.
 #: `_period_end` parses `%d-%b-%Y` or `%Y-%m-%d` and raises rather than guessing a quarter end,
@@ -102,13 +115,13 @@ class TheWriterCreatesItsParent(unittest.TestCase):
 
     def test_write_served_file_creates_the_missing_parent(self):
         with _EmptyCwd():
-            path = os.path.join("data", "live_cache", "served_broker_top_1500.json")
+            path = os.path.join("data", "live_cache", SERVED_NAME)
             TCB.write_served_file(SERVED, path)
             self.assertTrue(os.path.isfile(path))
 
     def test_it_round_trips_the_shape_the_two_consumers_read(self):
         with _EmptyCwd():
-            path = os.path.join("data", "live_cache", "served_broker_top_1500.json")
+            path = os.path.join("data", "live_cache", SERVED_NAME)
             TCB.write_served_file(SERVED, path)
             with io.open(path, encoding="utf-8") as fh:
                 got = json.load(fh)
@@ -219,7 +232,7 @@ class TheEntryPointsRunOnAFreshRunner(unittest.TestCase):
             rc = TCB.main(["--universe", "broker", "--slice", "0/3"])
             self.assertEqual(rc, 0)
             self.assertTrue(os.path.isfile(
-                os.path.join("data", "live_cache", "served_broker_top_1500.json")),
+                os.path.join("data", "live_cache", SERVED_NAME)),
                 "the served file is not where --snapshot names it")
             # A shard must crawl and must NOT assemble.
             self.assertEqual(len(st.calls["fetch_all"]), 1)
@@ -236,7 +249,7 @@ class TheEntryPointsRunOnAFreshRunner(unittest.TestCase):
             TCB.main(["--universe", "broker", "--slice", "0/3"])
             kw = st.calls["fetch_all"][0]
             self.assertTrue(str(kw.get("snapshot") or "").endswith(
-                "served_broker_top_1500.json"), kw.get("snapshot"))
+                SERVED_NAME), kw.get("snapshot"))
             self.assertEqual((kw.get("slice_i"), kw.get("slice_n")), (0, 3))
 
     def test_the_ASSEMBLE_entry_point_completes(self):
@@ -245,7 +258,7 @@ class TheEntryPointsRunOnAFreshRunner(unittest.TestCase):
             rc = TCB.main(["--universe", "broker"])
             self.assertEqual(rc, 0)
             self.assertTrue(os.path.isfile(
-                os.path.join("data", "live_cache", "served_broker_top_1500.json")))
+                os.path.join("data", "live_cache", SERVED_NAME)))
             self.assertEqual(len(st.calls["build_live"]), 1)
 
     def test_the_assemble_leg_writes_the_cache_where_the_workflow_caches_it(self):
@@ -297,7 +310,7 @@ class TheGuardIsNotVacuous(unittest.TestCase):
         assertion above would be passing for a reason unrelated to the code.
         """
         with _EmptyCwd():
-            path = os.path.join("data", "live_cache", "served_broker_top_1500.json")
+            path = os.path.join("data", "live_cache", SERVED_NAME)
             with self.assertRaises(FileNotFoundError):
                 with io.open(path, "w", encoding="utf-8") as fh:
                     fh.write("{}")
@@ -314,6 +327,110 @@ class TheGuardIsNotVacuous(unittest.TestCase):
         body = ast.unparse(fn)
         self.assertIn("makedirs", body)
         self.assertIn("exist_ok=True", body)
+
+
+class TheFilenameFollowsTheRealUniverse(unittest.TestCase):
+    """ITEM 87. The test that would have caught the 2026-11-08 assemble failure.
+
+    Everything above is about an empty working directory, and all of it stayed green while
+    production wrote a file nobody was asking for: the fixture declared `broker_top_1500`, item
+    86 made the real universe resolve to `live_universe_top_1500`, and the workflow's Form 4 step
+    was passing a THIRD value -- the typed `served_broker_top_1500.json`. Three copies of one
+    fact, which is `B7` with a filename instead of a function.
+
+    So this class asserts the AGREEMENT rather than the name: whatever the universe resolves to,
+    the producer and the consumer use the same path.
+    """
+
+    def test_the_served_path_is_derived_from_the_scan_date(self):
+        for label in ("broker_top_1500", "live_universe_top_1500", "file:tickers.txt"):
+            got = TCB.served_path_for({"scan_date": label})
+            self.assertTrue(got.endswith("served_%s.json" % label.replace(":", "_")), got)
+
+    def test_the_REAL_universe_resolution_and_the_path_agree(self):
+        """Against the shipped resolver, not a fixture -- which is the whole point.
+
+        This is where the three copies came apart. It needs no network: the broker leg is empty
+        with no token, so the fallback resolves, and either way the LABEL is what is asserted.
+        """
+        su = TCB.served_from_universe("broker", limit=1500)
+        self.assertTrue(su.get("scan_date"), su.get("reason"))
+        self.assertEqual(os.path.basename(TCB.served_path_for(su)),
+                         "served_%s.json" % su["scan_date"].replace(":", "_"))
+
+    def test_the_resolve_and_print_mode_emits_the_same_path_it_would_write(self):
+        """The marker line the workflow reads. One rule, two callers."""
+        import contextlib
+        import io as _io
+
+        buf = _io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = TCB.main(["--universe", "broker", "--print-served-path"])
+        self.assertEqual(rc, 0)
+        lines = [l for l in buf.getvalue().splitlines()
+                 if l.startswith(TCB.SERVED_PATH_MARKER)]
+        self.assertEqual(len(lines), 1, buf.getvalue()[-400:])
+        printed = lines[0][len(TCB.SERVED_PATH_MARKER):]
+        su = TCB.served_from_universe("broker", limit=1500)
+        self.assertEqual(printed, TCB.served_path_for(su))
+
+    def test_the_printed_path_is_usable_by_a_bash_step(self):
+        """**MEASURED, NOT ASSUMED: the first cut printed backslashes.** `os.path.join` on this
+        project's Windows machines emits `data\\live_cache\\...`, which bash does not treat as a
+        path at all -- it would reach `--snapshot` as one impossible filename on the runner."""
+        got = TCB.served_path_for({"scan_date": "live_universe_top_1500"})
+        self.assertNotIn("\\", got)
+        self.assertIn("/", got)
+
+    def test_the_mode_crawls_nothing_and_writes_nothing(self):
+        """It runs inside a workflow step, so it must be cheap and side-effect free."""
+        import contextlib
+        import io as _io
+
+        with _EmptyCwd() as tmp:
+            with contextlib.redirect_stdout(_io.StringIO()):
+                TCB.main(["--universe", "broker", "--print-served-path"])
+            self.assertEqual(os.listdir(tmp), [],
+                             "the resolve-and-print mode wrote something")
+
+    def test_an_unresolvable_universe_REFUSES_rather_than_printing_an_empty_path(self):
+        """An empty `--snapshot` makes `fetch4` read the PINNED 2026-08-08 snapshot, which is
+        the defect that left `form4_live` empty. So this must stop, not emit a blank."""
+        import contextlib
+        import io as _io
+
+        keep = TCB.served_from_universe
+        TCB.served_from_universe = lambda spec, limit=0: {
+            "served": [], "scan_date": None, "reason": "nothing resolved"}
+        try:
+            buf, err = _io.StringIO(), _io.StringIO()
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
+                rc = TCB.main(["--universe", "broker", "--print-served-path"])
+            self.assertEqual(rc, 3)
+            self.assertNotIn(TCB.SERVED_PATH_MARKER, buf.getvalue())
+            self.assertIn("REFUSED", err.getvalue())
+        finally:
+            TCB.served_from_universe = keep
+
+    def test_the_workflow_reads_the_marker_instead_of_typing_the_name(self):
+        """The consumer side. A typed filename here is the defect, whatever its value."""
+        src = io.open(os.path.join(REPO, "pending_workflows", "auto-scan.yml"),
+                      encoding="utf-8").read()
+        i = src.index("Crawl Form 4 for the served universe")
+        step = src[i:i + 2000]
+        code = "\n".join(l for l in step.splitlines() if not l.lstrip().startswith("#"))
+        self.assertIn("--print-served-path", code)
+        self.assertIn(TCB.SERVED_PATH_MARKER, code)
+        self.assertNotIn("served_broker_top_1500.json", code,
+                         "the Form 4 step still types the snapshot filename")
+
+    def test_the_workflow_refuses_rather_than_passing_an_empty_snapshot(self):
+        src = io.open(os.path.join(REPO, "pending_workflows", "auto-scan.yml"),
+                      encoding="utf-8").read()
+        i = src.index("Crawl Form 4 for the served universe")
+        step = src[i:i + 2000]
+        self.assertIn("::error::could not resolve the served snapshot path", step)
+        self.assertIn('--snapshot "$SNAP"', step)
 
 
 if __name__ == "__main__":
