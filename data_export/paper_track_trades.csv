@@ -62,3 +62,6 @@ alert_id,ticker,occ_symbol,opt_right,strike,expiry,contracts,state,alert_ts,entr
 61,PGR,,call,,,1,skipped,2026-11-05 22:56,,,,,,,
 62,MDLZ,,call,,,1,skipped,2026-11-17 21:58,,,,,,,
 63,MDLZ,,call,,,1,skipped,2026-11-18 00:00,,,,,,,
+64,VRTX,,call,,,1,skipped,2026-11-25 22:51,,,,,,,
+65,AAPL,AAPL270115C00370000,call,370.0,2027-01-15,1,submitted,2026-11-27 22:15,2026-11-28T02:57:59,,,,,,
+66,AAPL,AAPL270115C00370000,call,370.0,2027-01-15,1,submitted,2026-11-28 00:43,2026-11-28T02:57:58,,,,,,
