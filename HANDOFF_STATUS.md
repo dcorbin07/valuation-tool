@@ -9480,3 +9480,15 @@ Item 66. Paper only; nothing adopted; `O11` binds.
 * **The free Alpaca options feed is `indicative`, not OPRA, and how paper fills an option is
   undocumented** - a fill there is evidence the machinery runs, never evidence about execution
   quality. `O18`'s rho 0.6743 and `O10`'s 74% adverse-selection give-back stay the cost numbers.
+
+## PT-WRITER 2026-12-03: the service did not write today's row
+
+POST /admin/track-row?append=1 returned HTTP 422 from the GitHub
+Actions runner. No row was written by this job and no prior row was
+modified (the append rules live in index_mark.append_row, service-side).
+A gap stays a logged gap.
+
+Service response, verbatim (truncated at 4000 bytes):
+
+    {"diagnostics":{"census":{"by_vendor":{"yfinance":331},"primary_failures":4,"stale_rejections":2},"first_close":"2025-05-01","last_close":"2026-12-01","n_closes":399,"ticker":"SPY","vendor":"yfinance"},"ok":false,"reason":"the benchmark SPY could not be priced on the mark date 2026-12-02 (a benchmark gap makes the excess unmeasurable, so no row is emitted rather than a Valquo-only one)","row":null}
+    
