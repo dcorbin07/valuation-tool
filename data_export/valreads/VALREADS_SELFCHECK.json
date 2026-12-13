@@ -3,7 +3,7 @@
  "part": "day-1 self-check",
  "register": "PREREG_valuation_reads.md",
  "recorder_version": "1",
- "at_utc": "2026-12-06T16:20:05Z",
+ "at_utc": "2026-12-13T22:48:24Z",
  "cases": [
   {
    "case": "row_round_trips_unchanged",
@@ -32,7 +32,7 @@
   {
    "case": "a_recorded_week_is_not_rewritten",
    "pass": true,
-   "detail": "refusing to rewrite /tmp/valreads_selfcheck_89xnyv6y/data_export/valre",
+   "detail": "refusing to rewrite /tmp/valreads_selfcheck_k5obg0_8/data_export/valre",
    "vacuity_control": "and the original bytes are untouched: True"
   },
   {
