@@ -1182,25 +1182,60 @@
         "n_priced": 80.0,
         "spy_pct": -1.5912,
         "valquo_pct": -4.7755
+      },
+      {
+        "date": "2026-12-07",
+        "excess_pp": -3.9691,
+        "n_priced": 80.0,
+        "spy_pct": -2.5293,
+        "valquo_pct": -6.4984
+      },
+      {
+        "date": "2026-12-08",
+        "excess_pp": -4.1808,
+        "n_priced": 80.0,
+        "spy_pct": -2.094,
+        "valquo_pct": -6.2748
+      },
+      {
+        "date": "2026-12-09",
+        "excess_pp": -3.4197,
+        "n_priced": 80.0,
+        "spy_pct": -2.0413,
+        "valquo_pct": -5.461
+      },
+      {
+        "date": "2026-12-10",
+        "excess_pp": -3.6535,
+        "n_priced": 80.0,
+        "spy_pct": -4.9135,
+        "valquo_pct": -8.567
+      },
+      {
+        "date": "2026-12-11",
+        "excess_pp": -4.4824,
+        "n_priced": 80.0,
+        "spy_pct": -4.6621,
+        "valquo_pct": -9.1446
       }
     ],
     "sources": {
       "committed_backup": 0,
       "ingested_store": 0,
-      "tracker_files": 71
+      "tracker_files": 76
     }
   },
   "counts": {
-    "bound_index_days": 71,
+    "bound_index_days": 76,
     "index_days": 80,
     "index_holdings": 94,
     "ingested_index_days": 0,
-    "option_alerts": 87,
+    "option_alerts": 88,
     "option_alerts_closed": 39,
     "paper_orders": 66,
     "paper_orders_closed": 17
   },
-  "generated_at": "2026-12-06T15:37:08",
+  "generated_at": "2026-12-13T21:28:43",
   "index_holdings": [
     {
       "bench_entry_price": 749.92,
@@ -5643,6 +5678,37 @@
       "technical_score": null,
       "ticker": "UPS",
       "underlying_price": 119.0999984741
+    },
+    {
+      "alert_ts": "2026-12-10 04:26",
+      "commission": null,
+      "dte": null,
+      "entry_premium": null,
+      "exit_premium": null,
+      "exit_reason": "no contract - not scoreable: the alert was logged from a descriptor with no chain, so it has no strike/expiry to mark, no exit to apply and no date on which it could mature",
+      "exit_ts": null,
+      "expiry": null,
+      "features": "{\"confidence\": {\"expectancy_estimate\": 0.0481, \"level\": \"thin\", \"min_bucket_n\": 385}, \"contract_source\": \"descriptor (no chain)\", \"exit_policy\": {\"stop_pct\": -0.5, \"target_pct\": 1.0, \"time_stop_frac\": 0.5}, \"sizing\": {\"contracts\": 0, \"dollar_risk\": null, \"reason\": \"no live contract available\", \"skip\": true}, \"term\": {\"source\": \"unavailable\", \"term_ok\": null, \"term_slope\": null}}",
+      "flow_read": "Call-heavy flow (P/C 0.58)",
+      "horizon": "swing",
+      "id": 88,
+      "iv": null,
+      "iv_rank": null,
+      "labels": "[\"Uptrend (>50 & >200 DMA)\", \"MACD bullish cross\", \"Volume surge 2.4x\", \"Call-heavy flow (P/C 0.58)\", \"Unusual call volume vs OI\", \"High IV 72% (rich premium)\"]",
+      "momentum_score": null,
+      "occ_symbol": null,
+      "opt_right": "call",
+      "pnl_dollars": null,
+      "pnl_pct": null,
+      "pnl_pct_net": null,
+      "record_epoch": "original",
+      "score": 84.0,
+      "status": "no_contract",
+      "strike": null,
+      "target_delta": null,
+      "technical_score": null,
+      "ticker": "SNPS",
+      "underlying_price": 457.3299865723
     }
   ],
   "paper_orders": [
